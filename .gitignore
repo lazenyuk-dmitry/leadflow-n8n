@@ -1,0 +1,82 @@
+# =========================
+# 🔐 ENV / Secrets
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# 📦 Node.js
+# =========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# 🧱 Build / Dist
+# =========================
+dist/
+build/
+.out/
+.next/
+.nuxt/
+
+# =========================
+# 🖥️ Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# 🐳 Docker
+# =========================
+# локальные данные контейнеров
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# docker overrides (если будут)
+docker-compose.override.yml
+
+# =========================
+# ⚙️ n8n
+# =========================
+# локальное хранилище n8n
+.n8n/
+
+# =========================
+# 🌐 Frontend
+# =========================
+frontend/node_modules/
+frontend/dist/
+frontend/.cache/
+
+# =========================
+# 🧪 Backend (если будет)
+# =========================
+backend-mock/node_modules/
+backend-mock/dist/
+
+# =========================
+# 🧾 OS / IDE
+# =========================
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# JetBrains
+.idea/
+
+# =========================
+# 🧪 Misc
+# =========================
+*.local
+*.tmp
+*.swp

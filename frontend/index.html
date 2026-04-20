@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LeadFlow Demo</title>
+</head>
+<body>
+  <h1>LeadFlow Form</h1>
+
+  <form id="leadForm">
+    <input name="name" placeholder="Name" required />
+    <input name="phone" placeholder="Phone" required />
+    <input name="email" placeholder="Email" />
+    <button type="submit">Send</button>
+  </form>
+
+  <script>
+    const form = document.getElementById('leadForm');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = Object.fromEntries(new FormData(form));
+
+      await fetch("http://localhost:5678/webhook/lead", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
+
+      alert("Sent!");
+      form.reset();
+    });
+  </script>
+</body>
+</html>
