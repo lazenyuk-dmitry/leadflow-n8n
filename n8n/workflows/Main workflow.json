@@ -1,0 +1,189 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -128,
+        -144
+      ],
+      "id": "9e0d6869-0c73-460e-98a3-5e48ead2f2bc",
+      "name": "Response Success"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -128,
+        80
+      ],
+      "id": "069a359d-9e64-4e81-b1fc-670f86f1a369",
+      "name": "Response Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7b76a4d1-32fe-4de2-977b-fd6328809fc2",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        -16
+      ],
+      "id": "5722f228-ab20-41f3-bc5d-00e09ae3dd64",
+      "name": "If Valid"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const errors = {};\n\nconst body = $json.body ?? $json;\n\nconst name = body.name.trim();\nconst phone = body.phone.trim().replace(/\\D/g, '');\nconst email = body.email.trim();\n\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n\n// name\nif (!name || !name.trim()) {\n  errors.name = \"Name is required\";\n}\n\nif (!phone) {\n  errors.phone = \"Phone is required\";\n} else {\n  if (phone.length < 10) {\n    errors.phone = \"Phone is invalid\";\n  }\n}\n\n// email (опционально)\nif (email) {\n  if (!emailRegex.test(email)) {\n    errors.email = \"Email is invalid\";\n  }\n}\n\n// если есть ошибки\nif (Object.keys(errors).length > 0) {\n  return {\n    json: {\n      valid: false,\n      errors\n    }\n  };\n}\n\n// success\nreturn {\n  json: {\n    valid: true,\n    data: {\n      name,\n      phone,\n      email,\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        -16
+      ],
+      "id": "8a369243-d4cd-493e-9599-d815d035b4ea",
+      "name": "Validatin and normalization data"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -784,
+        -16
+      ],
+      "id": "473c6b20-1319-4bdc-879f-5b131178b4a0",
+      "name": "Webhook /lead",
+      "webhookId": "34316714-cb53-465f-9960-ad7485912f60",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "chatId": "-1003919451315",
+        "text": "=🆕 New Lead\n\n👤 Name: {{ $json.data.name }}\n📞 Phone: {{ $json.data.phone }}\n📧 Email: {{ $json.data.email }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        -384
+      ],
+      "id": "17238967-e75e-4610-ae6d-edda25a402db",
+      "name": "Send a text message",
+      "webhookId": "74904938-5973-4b59-9b5a-aae604c66c72",
+      "credentials": {
+        "telegramApi": {
+          "id": "lPiOXZ7sKLWn71LG",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If Valid": {
+      "main": [
+        [
+          {
+            "node": "Response Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validatin and normalization data": {
+      "main": [
+        [
+          {
+            "node": "If Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook /lead": {
+      "main": [
+        [
+          {
+            "node": "Validatin and normalization data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Success": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9ed73caf-d99a-4f82-90a9-376f065dd939",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "84d6968d082448ab3020a5a2c9769d39f12f936cc9b3c651108134dd3750bf6c"
+  },
+  "id": "V809tc0d8ByKjD3a",
+  "tags": []
+}

@@ -1,37 +1,152 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <title>LeadFlow Demo</title>
-</head>
-<body>
-  <h1>LeadFlow Form</h1>
+  <head>
+    <title>LeadFlow</title>
 
-  <form id="leadForm">
-    <input name="name" placeholder="Name" required />
-    <input name="phone" placeholder="Phone" required />
-    <input name="email" placeholder="Email" />
-    <button type="submit">Send</button>
-  </form>
+    <script src="https://unpkg.com/imask"></script>
 
-  <script>
-    const form = document.getElementById('leadForm');
+    <style>
+      * {
+        box-sizing: border-box;
+      }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+      body {
+        font-family: Arial;
+        background: #0f172a;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
 
-      const data = Object.fromEntries(new FormData(form));
+      .card {
+        background: #1e293b;
+        padding: 25px;
+        border-radius: 10px;
+        max-width: 350px;
+        width: 100%;
+      }
 
-      await fetch("http://localhost:5678/webhook/lead", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
+      input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: white;
+      }
+
+      input.error {
+        border-color: #ef4444;
+      }
+
+      .error-text {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 4px;
+      }
+
+      button {
+        width: 100%;
+        margin-top: 15px;
+        padding: 10px;
+        background: #3b82f6;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="card">
+      <h3>LeadFlow</h3>
+
+      <form id="form">
+        <input id="name" placeholder="Name" />
+        <div class="error-text" id="nameError"></div>
+
+        <input id="phone" placeholder="+7 (___) ___-__-__" />
+        <div class="error-text" id="phoneError"></div>
+
+        <input id="email" placeholder="example@gmail.com" type="email" />
+        <div class="error-text" id="emailError"></div>
+
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <script>
+      const phoneInput = document.getElementById("phone");
+
+      IMask(phoneInput, {
+        mask: "+{7} (000) 000-00-00",
       });
 
-      alert("Sent!");
-      form.reset();
-    });
-  </script>
-</body>
+      const form = document.getElementById("form");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        let valid = true;
+
+        const name = document.getElementById("name");
+        const phone = document.getElementById("phone");
+        const email = document.getElementById("email");
+
+        // reset
+        document
+          .querySelectorAll(".error-text")
+          .forEach((e) => (e.textContent = ""));
+        document
+          .querySelectorAll("input")
+          .forEach((i) => i.classList.remove("error"));
+
+        // validation
+        if (!name.value.trim()) {
+          valid = false;
+          name.classList.add("error");
+          document.getElementById("nameError").textContent = "Name required";
+        }
+
+        if (phone.value.replace(/\D/g, "").length < 11) {
+          valid = false;
+          phone.classList.add("error");
+          document.getElementById("phoneError").textContent = "Invalid phone";
+        }
+
+        if (email.value && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          valid = false;
+          email.classList.add("error");
+          document.getElementById("emailError").textContent = "Invalid email";
+        }
+
+        if (!valid) return;
+
+        const data = {
+          name: name.value,
+          phone: phone.value,
+          email: email.value,
+        };
+
+        const res = await fetch("/webhook/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        const result = await res.json();
+
+        if (res.ok) {
+          alert("Success!");
+          form.reset();
+        } else {
+          alert(result.errors.join(", "));
+        }
+      });
+    </script>
+  </body>
 </html>
